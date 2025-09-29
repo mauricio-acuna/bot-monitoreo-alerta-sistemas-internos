@@ -1,0 +1,9 @@
+﻿# Java/Gradle
+build/
+*.jar
+.gradle/
+.idea/
+.vscode/
+target/
+out/
+*.class

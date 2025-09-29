@@ -1,0 +1,87 @@
+# Test Configuration - Complete setup for maintainable testing
+spring:
+  profiles:
+    active: test
+  
+  # Test Database Configuration with H2 in-memory
+  r2dbc:
+    url: r2dbc:h2:mem:///testdb;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  
+  # Test Redis Configuration (different port to avoid conflicts)
+  data:
+    redis:
+      host: localhost
+      port: 6370
+  
+  # Kafka Configuration for tests (disabled by default)
+  kafka:
+    enabled: false
+    bootstrap-servers: localhost:9092
+
+# Monitoring Configuration for Tests - All external dependencies disabled
+monitoring:
+  collectors:
+    http:
+      enabled: false
+    database:
+      enabled: false
+    jmx:
+      enabled: false
+    log:
+      enabled: false
+    snmp:
+      enabled: false
+      
+  alerting:
+    enabled: false
+    
+  notifications:
+    enabled: false
+    channels:
+      slack:
+        enabled: false
+      teams:
+        enabled: false
+      email:
+        enabled: false
+      webhook:
+        enabled: false
+      sms:
+        enabled: false
+        
+  # Mock configurations for isolated testing
+  time-series:
+    enabled: false
+    url: "http://localhost:8086"
+    bucket: "test_metrics"
+    
+  cache:
+    enabled: false
+    
+  message-queue:
+    enabled: false
+    
+  observability:
+    enabled: false
+
+# Logging optimized for testing
+logging:
+  level:
+    root: WARN
+    com.monitoring.bot: DEBUG
+    org.springframework: INFO
+    reactor: INFO
+    org.testcontainers: INFO
+    
+# Test-specific configurations for better maintainability
+test:
+  timeout:
+    short: 1s
+    medium: 5s
+    long: 30s
+  mock:
+    enabled: true
+  performance:
+    enabled: false

@@ -1,0 +1,150 @@
+# Development Configuration - Optimized for developer productivity
+spring:
+  profiles:
+    active: development
+    
+  # Development Database (H2 for quick startup)
+  r2dbc:
+    url: r2dbc:h2:file:///./dev-database;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ""
+    
+  # Development Redis (embedded or local)
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 1s
+      
+  # Development Kafka (embedded)
+  kafka:
+    bootstrap-servers: localhost:9092
+    
+  # Hot reload configuration
+  devtools:
+    restart:
+      enabled: true
+      additional-paths: src/main/java
+    livereload:
+      enabled: true
+      port: 35729
+      
+# Development Monitoring Configuration - Simplified
+monitoring:
+  collectors:
+    http:
+      enabled: true
+      default-interval: 5s  # Faster collection for development
+      
+    database:
+      enabled: true
+      
+    jmx:
+      enabled: true
+      
+    log:
+      enabled: true
+      
+    snmp:
+      enabled: false  # Usually not needed in dev
+      
+  # Time Series (local InfluxDB or disabled)
+  time-series:
+    enabled: false  # Disable for faster startup
+    url: http://localhost:8086
+    token: dev-token
+    org: dev
+    bucket: dev-metrics
+    
+  alerting:
+    enabled: true
+    evaluation-interval: 5s  # Faster evaluation
+    
+  notifications:
+    enabled: true
+    channels:
+      slack:
+        enabled: false  # Disable to avoid spam during dev
+      teams:
+        enabled: false
+      email:
+        enabled: false
+      webhook:
+        enabled: true
+        url: http://localhost:3000/webhook  # Local webhook for testing
+      sms:
+        enabled: false
+        
+  # ML (simplified for development)
+  ml:
+    enabled: true
+    anomaly-detection:
+      enabled: true
+      sensitivity: 0.9
+      min-data-points: 10  # Lower threshold for testing
+      
+# Development Actuator (all endpoints exposed)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+      cors:
+        allowed-origins: "http://localhost:3000,http://localhost:3001"
+        allowed-methods: GET,POST,PUT,DELETE
+  endpoint:
+    health:
+      show-details: always
+      
+# Development Security (relaxed)
+security:
+  api:
+    enabled: false  # Disable API security for development
+    
+# Development Logging (verbose)
+logging:
+  level:
+    root: INFO
+    com.monitoring.bot: DEBUG
+    org.springframework.web: DEBUG
+    reactor.netty.http.client: DEBUG
+    org.springframework.r2dbc: DEBUG
+  pattern:
+    console: "%clr(%d{HH:mm:ss.SSS}){faint} %clr(${LOG_LEVEL_PATTERN:-%5p}) %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}"
+    
+# Server Configuration (development)
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: on-param
+    include-exception: false
+    
+# Development-specific properties
+development:
+  auto-create-sample-data: true
+  enable-dev-tools: true
+  mock-external-services: true
+  
+# Sample configurations for quick testing
+sample-configs:
+  http-endpoints:
+    - name: "httpbin-get"
+      url: "https://httpbin.org/get"
+      method: "GET"
+      interval: "10s"
+    - name: "httpbin-status"
+      url: "https://httpbin.org/status/200"
+      method: "GET" 
+      interval: "15s"
+      
+  alert-rules:
+    - id: "dev-test-rule"
+      name: "Development Test Rule"
+      description: "Rule for testing during development"
+      metricName: "http.response.time"
+      condition:
+        operator: "GREATER_THAN"
+        threshold: 1000
+      severity: "WARNING"

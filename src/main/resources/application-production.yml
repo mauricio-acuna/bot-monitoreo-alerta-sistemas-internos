@@ -1,0 +1,268 @@
+# Production Configuration - Optimized for enterprise deployment
+spring:
+  profiles:
+    active: production
+    
+  # Production Database Configuration
+  r2dbc:
+    url: ${DATABASE_URL:r2dbc:postgresql://localhost:5432/monitoring_prod}
+    username: ${DATABASE_USERNAME:monitoring_user}
+    password: ${DATABASE_PASSWORD}
+    pool:
+      initial-size: 10
+      max-size: 50
+      max-acquire-time: 30s
+      max-idle-time: 30m
+      
+  # Production Redis Configuration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
+      lettuce:
+        pool:
+          max-active: 20
+          max-idle: 10
+          min-idle: 5
+          
+  # Production Kafka Configuration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    security:
+      protocol: ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+    ssl:
+      trust-store-location: ${KAFKA_SSL_TRUSTSTORE_LOCATION:}
+      trust-store-password: ${KAFKA_SSL_TRUSTSTORE_PASSWORD:}
+    producer:
+      acks: all
+      retries: 3
+      batch-size: 16384
+      linger-ms: 5
+      buffer-memory: 33554432
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: monitoring-bot-prod
+      auto-offset-reset: earliest
+      enable-auto-commit: true
+      auto-commit-interval: 1000
+      max-poll-records: 500
+      
+# Production Monitoring Configuration
+monitoring:
+  # Data Collection Settings
+  collectors:
+    http:
+      enabled: true
+      max-concurrent: 50
+      connection-timeout: 10s
+      read-timeout: 30s
+      default-interval: 30s
+      
+    database:
+      enabled: true
+      max-connections: 20
+      query-timeout: 15s
+      connection-validation-timeout: 5s
+      
+    jmx:
+      enabled: true
+      connection-timeout: 10s
+      read-timeout: 5s
+      
+    log:
+      enabled: true
+      max-file-size: 100MB
+      buffer-size: 8192
+      
+    snmp:
+      enabled: true
+      timeout: 5s
+      retries: 3
+      
+  # Time Series Database Configuration
+  time-series:
+    enabled: true
+    url: ${INFLUXDB_URL:http://localhost:8086}
+    token: ${INFLUXDB_TOKEN}
+    org: ${INFLUXDB_ORG:monitoring}
+    bucket: ${INFLUXDB_BUCKET:metrics}
+    batch-size: 1000
+    flush-interval: 1s
+    
+  # Alerting Configuration
+  alerting:
+    enabled: true
+    max-concurrent-evaluations: 100
+    evaluation-interval: 5s
+    correlation-window: 5m
+    suppression-window: 15m
+    
+  # Notification Configuration
+  notifications:
+    enabled: true
+    max-retry-attempts: 3
+    retry-delay: 30s
+    rate-limit:
+      max-requests: 100
+      window: 1m
+      
+    channels:
+      slack:
+        enabled: ${SLACK_ENABLED:false}
+        webhook-url: ${SLACK_WEBHOOK_URL:}
+        channel: ${SLACK_CHANNEL:#alerts}
+        username: ${SLACK_USERNAME:MonitoringBot}
+        timeout: 10s
+        
+      teams:
+        enabled: ${TEAMS_ENABLED:false}
+        webhook-url: ${TEAMS_WEBHOOK_URL:}
+        timeout: 10s
+        
+      email:
+        enabled: ${EMAIL_ENABLED:false}
+        smtp:
+          host: ${SMTP_HOST}
+          port: ${SMTP_PORT:587}
+          username: ${SMTP_USERNAME}
+          password: ${SMTP_PASSWORD}
+          auth: true
+          starttls-enable: true
+          connection-timeout: 10s
+          timeout: 30s
+        from: ${EMAIL_FROM:alerts@company.com}
+        to: ${EMAIL_TO}
+        subject-prefix: "[MONITORING]"
+        
+      webhook:
+        enabled: ${WEBHOOK_ENABLED:false}
+        url: ${WEBHOOK_URL:}
+        timeout: 10s
+        headers: ${WEBHOOK_HEADERS:}
+        
+      sms:
+        enabled: ${SMS_ENABLED:false}
+        account-sid: ${TWILIO_ACCOUNT_SID:}
+        auth-token: ${TWILIO_AUTH_TOKEN:}
+        from: ${SMS_FROM:}
+        timeout: 10s
+        
+  # Machine Learning Configuration
+  ml:
+    enabled: true
+    anomaly-detection:
+      enabled: true
+      sensitivity: 0.95
+      min-data-points: 50
+      window-size: 100
+      model-update-interval: 1h
+      
+  # Cache Configuration
+  cache:
+    enabled: true
+    ttl: 5m
+    max-entries: 10000
+    
+  # Health Check Configuration
+  health:
+    check-interval: 30s
+    timeout: 10s
+    
+# Spring Boot Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,info,prometheus,env
+      base-path: /management
+  endpoint:
+    health:
+      show-details: when-authorized
+      roles: ADMIN
+    metrics:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+        descriptions: true
+        step: 30s
+    tags:
+      application: monitoring-bot
+      environment: production
+    web:
+      server:
+        request:
+          autotime:
+            enabled: true
+            
+# Security Configuration
+security:
+  oauth2:
+    resource-server:
+      jwt:
+        issuer-uri: ${JWT_ISSUER_URI:}
+        jwk-set-uri: ${JWT_JWK_SET_URI:}
+  api:
+    enabled: true
+    rate-limit:
+      enabled: true
+      requests-per-minute: 1000
+      
+# Logging Configuration for Production
+logging:
+  level:
+    root: INFO
+    com.monitoring.bot: INFO
+    org.springframework: WARN
+    reactor.netty: WARN
+    io.lettuce: WARN
+    org.apache.kafka: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: ${LOG_FILE:/var/log/monitoring-bot/application.log}
+    max-size: 100MB
+    max-history: 30
+    
+# Server Configuration
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    whitelabel:
+      enabled: false
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+  http2:
+    enabled: true
+    
+# Threading Configuration
+spring:
+  task:
+    execution:
+      pool:
+        core-size: 10
+        max-size: 50
+        queue-capacity: 100
+        keep-alive: 60s
+    scheduling:
+      pool:
+        size: 10
+        
+# JVM Configuration Hints
+java:
+  runtime:
+    version: ${java.runtime.version}
+  memory:
+    max: ${java.memory.max}
+    
+# External Service Timeouts
+external-services:
+  default-timeout: 30s
+  connect-timeout: 10s
+  read-timeout: 30s

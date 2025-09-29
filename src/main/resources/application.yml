@@ -1,0 +1,268 @@
+# Configuración del Bot de Monitoreo y Alerta de Sistemas Internos
+# ================================================================
+
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: monitoring-bot
+  profiles:
+    active: development
+  
+  # Configuración de base de datos PostgreSQL (para configuración)
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/monitoring_config
+    username: monitoring_user
+    password: monitoring_pass
+    pool:
+      initial-size: 5
+      max-size: 20
+      max-idle-time: 30m
+      validation-query: SELECT 1
+  
+  # Configuración de Redis (cache y message streaming)
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+  
+  # Configuración de Kafka
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        spring.json.add.type.headers: false
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      group-id: monitoring-bot
+      auto-offset-reset: earliest
+      properties:
+        spring.json.trusted.packages: com.monitoring.bot
+  
+  # Configuración de Spring Cloud Config
+  cloud:
+    config:
+      uri: http://localhost:8888
+      fail-fast: false
+      retry:
+        initial-interval: 1000
+        max-attempts: 6
+        multiplier: 1.1
+    consul:
+      host: localhost
+      port: 8500
+      discovery:
+        health-check-interval: 10s
+        instance-id: ${spring.application.name}-${random.value}
+
+# Configuración específica del sistema de monitoreo
+monitoring:
+  # Configuración de collectors
+  collectors:
+    - name: "api-health-check"
+      type: "http"
+      interval: "PT1M"  # 1 minuto
+      enabled: true
+      tags: ["api", "health", "critical"]
+      url: "https://api.company.com/health"
+      method: "GET"
+      timeout-seconds: 10
+      expected-status-code: 200
+      ssl-check: true
+    
+    - name: "database-connection-check"
+      type: "database"
+      interval: "PT2M"  # 2 minutos
+      enabled: true
+      tags: ["database", "connectivity", "critical"]
+      connection-string: "postgresql://localhost:5432/app_db"
+      username: "app_user"
+      password: "app_pass"
+      query: "SELECT 1"
+      timeout-seconds: 15
+    
+    - name: "application-jvm-metrics"
+      type: "jmx"
+      interval: "PT5M"  # 5 minutos
+      enabled: true
+      tags: ["jvm", "performance", "warning"]
+      host: "localhost"
+      port: 9999
+      mbean-patterns:
+        - "java.lang:type=Memory"
+        - "java.lang:type=GarbageCollector,*"
+        - "java.lang:type=Threading"
+      attributes:
+        - "HeapMemoryUsage"
+        - "CollectionCount"
+        - "ThreadCount"
+  
+  # Configuración de alertas
+  alerting:
+    enabled: true
+    max-concurrent-evaluations: 100
+    alert-history-retention-days: 30
+    enable-correlation: true
+    enable-suppression: true
+    suppression-cache-size: 10000
+    default-severity: "WARNING"
+  
+  # Configuración de notificaciones
+  notifications:
+    enabled: true
+    max-retries: 3
+    retry-delay-seconds: 30
+    batch-size: 10
+    rate-limit-per-minute: 60
+    channels:
+      slack:
+        webhook-url: "${SLACK_WEBHOOK_URL:}"
+        channel: "#monitoring-alerts"
+        username: "MonitoringBot"
+        icon-emoji: ":warning:"
+      teams:
+        webhook-url: "${TEAMS_WEBHOOK_URL:}"
+      email:
+        smtp-host: "smtp.company.com"
+        smtp-port: 587
+        username: "${EMAIL_USERNAME:}"
+        password: "${EMAIL_PASSWORD:}"
+        from: "monitoring@company.com"
+        to: ["devops@company.com", "sre@company.com"]
+  
+  # Configuración de InfluxDB
+  time-series:
+    type: "influxdb"
+    url: "http://localhost:8086"
+    token: "${INFLUXDB_TOKEN:}"
+    organization: "monitoring-org"
+    bucket: "system_metrics"
+    retention-days: 90
+    batch-size: 1000
+    flush-interval-seconds: 10
+  
+  # Configuración de cache Redis
+  cache:
+    enabled: true
+    type: "redis"
+    host: "localhost"
+    port: 6379
+    password: "${REDIS_PASSWORD:}"
+    database: 0
+    connection-pool-size: 10
+    ttl-minutes: 60
+  
+  # Configuración de message queue
+  message-queue:
+    enabled: true
+    type: "kafka"
+    bootstrap-servers: ["localhost:9092"]
+    topic-prefix: "monitoring"
+    partitions: 3
+    replication-factor: 1
+  
+  # Configuración de observabilidad
+  observability:
+    enabled: true
+    enable-tracing: true
+    enable-metrics: true
+    enable-logging: true
+    tracing-endpoint: "http://localhost:14268/api/traces"
+    metrics-endpoint: "http://localhost:9090"
+    sampling-rate: 0.1
+
+# Configuración de Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,configprops
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+        step: 60s
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      sla:
+        http.server.requests: 50ms,100ms,200ms,300ms,500ms,1s
+
+# Configuración de logging
+logging:
+  level:
+    com.monitoring.bot: DEBUG
+    org.springframework.web.reactive: DEBUG
+    org.springframework.data.r2dbc: DEBUG
+    reactor.netty: INFO
+    io.micrometer: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-},%X{spanId:-}] %logger{36} - %msg%n"
+    file: "%d{ISO8601} [%thread] %-5level [%X{traceId:-},%X{spanId:-}] %logger{36} - %msg%n"
+  file:
+    name: logs/monitoring-bot.log
+    max-size: 10MB
+    max-history: 30
+
+# Configuración específica por perfil
+---
+spring:
+  profiles: development
+
+logging:
+  level:
+    com.monitoring.bot: DEBUG
+    reactor.netty: DEBUG
+
+monitoring:
+  time-series:
+    url: "http://localhost:8086"
+  cache:
+    host: "localhost"
+  message-queue:
+    bootstrap-servers: ["localhost:9092"]
+
+---
+spring:
+  profiles: production
+
+logging:
+  level:
+    com.monitoring.bot: INFO
+    org.springframework: WARN
+    reactor: WARN
+
+monitoring:
+  time-series:
+    url: "${INFLUXDB_URL}"
+    token: "${INFLUXDB_TOKEN}"
+  cache:
+    host: "${REDIS_HOST}"
+    password: "${REDIS_PASSWORD}"
+  message-queue:
+    bootstrap-servers: ["${KAFKA_BOOTSTRAP_SERVERS}"]
+  
+  observability:
+    sampling-rate: 0.05  # Menor sampling en producción
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus

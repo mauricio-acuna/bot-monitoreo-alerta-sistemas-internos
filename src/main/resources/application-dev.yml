@@ -1,0 +1,175 @@
+# Configuración para entorno de desarrollo
+spring:
+  profiles:
+    active: dev
+    include:
+      - enterprise-innovation
+  
+  # Base de datos de desarrollo (PostgreSQL local)
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/monitoring_system
+    username: monitoring_user
+    password: monitoring_password_2024!
+    pool:
+      initial-size: 5
+      max-size: 20
+      max-idle-time: 30m
+      validation-query: SELECT 1
+  
+  # Configuración de logging detallado para desarrollo
+  logging:
+    level:
+      com.monitoring: DEBUG
+      org.springframework.r2dbc: DEBUG
+      io.r2dbc.postgresql: DEBUG
+      reactor.netty.http.client: DEBUG
+      root: INFO
+    pattern:
+      console: "%d{HH:mm:ss.SSS} [%thread] %-5level [%logger{36}] - %msg%n"
+  
+  # JMX habilitado para monitoreo local
+  jmx:
+    enabled: true
+  
+  # DevTools para recarga automática
+  devtools:
+    restart:
+      enabled: true
+      additional-paths: src/main/java
+    livereload:
+      enabled: true
+
+# Configuración del servidor
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: on_param
+
+# Actuator para monitoreo y debugging
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+    metrics:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      environment: development
+      application: monitoring-bot
+
+# Configuración de las características innovadoras
+monitoring:
+  innovation:
+    # Carbon Footprint Tracking
+    carbon-tracking:
+      enabled: true
+      collection-interval: PT1M  # Cada minuto en desarrollo
+      emission-factor: 0.4  # Factor de emisión por defecto
+      
+    # Developer Experience Metrics
+    developer-experience:
+      enabled: true
+      collection-interval: PT5M  # Cada 5 minutos
+      track-build-times: true
+      track-tool-performance: true
+      
+    # Predictive Compliance
+    predictive-compliance:
+      enabled: true
+      scan-interval: PT10M  # Cada 10 minutos en dev
+      confidence-threshold: 0.7
+      standards:
+        - GDPR
+        - SOX
+        - PCI_DSS
+        
+    # Edge Computing Monitoring
+    edge-computing:
+      enabled: true
+      device-discovery-interval: PT2M
+      health-check-interval: PT1M
+      
+    # MLOps Monitoring
+    mlops-monitoring:
+      enabled: true
+      model-check-interval: PT15M
+      drift-threshold: 0.1
+      bias-threshold: 0.05
+
+  # Collectors básicos del sistema
+  collectors:
+    system:
+      enabled: true
+      interval: PT30S  # Cada 30 segundos
+    application:
+      enabled: true
+      interval: PT1M
+    database:
+      enabled: true
+      interval: PT2M
+      
+  # Configuración de alertas
+  alerts:
+    enabled: true
+    notification-channels:
+      - type: CONSOLE  # Solo consola en desarrollo
+        enabled: true
+      - type: EMAIL
+        enabled: false  # Deshabilitado en desarrollo
+    thresholds:
+      cpu-usage: 80.0
+      memory-usage: 85.0
+      disk-usage: 90.0
+      response-time: 1000  # 1 segundo
+      
+  # Configuración de storage
+  storage:
+    retention:
+      metrics: P30D  # 30 días
+      alerts: P90D   # 90 días
+      compliance: P1Y # 1 año
+    cleanup:
+      enabled: true
+      interval: PT1H  # Cada hora
+
+# Configuración específica para datos de ejemplo
+app:
+  data:
+    # Generar datos sintéticos para testing
+    synthetic-data:
+      enabled: true
+      generation-interval: PT30S
+      
+    # Simuladores para testing
+    simulators:
+      edge-devices:
+        enabled: true
+        device-count: 5
+      ml-models:
+        enabled: true
+        model-count: 3
+      compliance-events:
+        enabled: true
+        event-frequency: low
+        
+# Configuración de seguridad relajada para desarrollo
+security:
+  enabled: false  # Deshabilitada para desarrollo local
+  
+# Debug adicional
+debug: true
+
+# Habilitar SQL logging
+logging:
+  level:
+    org.springframework.data.r2dbc: DEBUG
+    io.r2dbc.postgresql.QUERY: DEBUG

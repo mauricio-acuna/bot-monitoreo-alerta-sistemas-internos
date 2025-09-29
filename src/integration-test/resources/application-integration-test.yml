@@ -1,0 +1,102 @@
+# Integration Test Configuration
+spring:
+  profiles:
+    active: integration-test
+  
+  # Test Database Configuration
+  r2dbc:
+    url: r2dbc:tc:postgresql:///monitoring_test?TC_IMAGE_TAG=15-alpine
+    username: test
+    password: test
+    
+  # Test Redis Configuration  
+  data:
+    redis:
+      host: localhost
+      port: 0  # Use embedded Redis
+      
+  # Test Kafka Configuration
+  kafka:
+    bootstrap-servers: ${spring.embedded.kafka.brokers}
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.monitoring.bot.core"
+      
+  # Test InfluxDB Configuration
+  influxdb:
+    url: http://localhost:8086
+    token: test-token
+    org: test-org
+    bucket: test-bucket
+    
+  # Logging Configuration for Tests
+  logging:
+    level:
+      com.monitoring.bot: DEBUG
+      reactor.netty: INFO
+      org.testcontainers: INFO
+      
+# Monitoring Configuration for Tests
+monitoring:
+  collectors:
+    http:
+      enabled: true
+      endpoints:
+        - name: "test-endpoint"
+          url: "http://localhost:${wiremock.server.port}/api/health"
+          interval: 1s
+          timeout: 500ms
+          
+    database:
+      enabled: true
+      connections:
+        - name: "test-db"
+          url: "${spring.r2dbc.url}"
+          queries:
+            - name: "test_query"
+              sql: "SELECT 1 as test_value"
+              
+    jmx:
+      enabled: false  # Disable JMX in tests
+      
+    log:
+      enabled: false  # Disable log collector in tests
+      
+    snmp:
+      enabled: false  # Disable SNMP in tests
+      
+  # Test Alert Rules
+  alerts:
+    rules:
+      - id: "test-rule"
+        name: "Test Rule"
+        description: "Rule for testing"
+        metricName: "test.metric"
+        condition: "> 100"
+        severity: WARNING
+        
+  # Test Notifications
+  notifications:
+    channels:
+      slack:
+        enabled: false
+      teams:
+        enabled: false
+      email:
+        enabled: false
+      webhook:
+        enabled: true
+        url: "http://localhost:${wiremock.server.port}/webhook"
+      sms:
+        enabled: false
+        
+# Test-specific properties
+test:
+  wiremock:
+    enabled: true
+    port: 0  # Random port
+  containers:
+    reuse: true  # Reuse containers between tests
