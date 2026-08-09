@@ -1,8 +1,8 @@
 # Sistema de Monitoreo y Alertas Enterprise - Bot de Sistemas Internos
 
-## 🚀 **INNOVACIÓN DE MERCADO**: Primera Plataforma con IA Integrada
+## 🚀 **Estado**: prototipo de monitoreo con hipótesis de IA
 
-Bot inteligente de monitoreo y alertas **próxima generación** construido con **Java 17**, **Spring Boot 3.2** y arquitectura reactiva. **Único en el mercado** con características innovadoras que ninguna competencia ofrece:
+Bot de monitoreo y alertas construido con **Java 17**, **Spring Boot 3.2** y arquitectura reactiva. Las capacidades descritas son hipótesis de producto y deben validarse con datos, usuarios y benchmarks:
 
 🌱 **Sustainability Intelligence**: Monitoreo de huella de carbono en tiempo real  
 🧑‍💻 **Developer Experience AI**: Correlación entre incidentes y productividad  
@@ -10,17 +10,17 @@ Bot inteligente de monitoreo y alertas **próxima generación** construido con *
 🌐 **Edge Computing Native**: Monitoreo ultra-liviano para IoT y edge  
 🤖 **MLOps Intelligence**: Monitoreo especializado para modelos de ML  
 
-> **Ventaja Competitiva**: 10x más económico que Datadog, 100x más rápido de implementar que New Relic
+> No se publican comparativas de precio o velocidad hasta disponer de benchmarks reproducibles.
 
-## ✨ **CARACTERÍSTICAS INNOVADORAS** (Exclusivas del Mercado)
+## ✨ **Hipótesis de producto**
 
-### 🌱 **Sustainability Intelligence** - PRIMERO MUNDIAL
+### 🌱 **Sustainability Intelligence**
 - **Carbon Footprint en Tiempo Real**: Tracking de CO2 por cada operación del sistema
 - **Green Computing Metrics**: Optimización automática para reducir impacto ambiental
 - **ESG Compliance**: Reporting automático para cumplimiento de sostenibilidad
 - **Cost-Carbon Correlation**: Correlación entre costo cloud y huella de carbono
 
-### 🧑‍💻 **Developer Experience Intelligence** - MARKET FIRST
+### 🧑‍💻 **Developer Experience Intelligence**
 - **DORA Metrics Automation**: Deploy frequency, lead time, MTTR, change failure rate
 - **Productivity Correlation**: Cómo los incidentes afectan la velocidad de desarrollo
 - **Burnout Prevention**: Detección temprana de agotamiento del equipo
@@ -136,10 +136,10 @@ docker-compose ps
 # Copiar archivo de configuración
 cp src/main/resources/application.yml src/main/resources/application-local.yml
 
-# Configurar tokens y credenciales
-export INFLUXDB_TOKEN=monitoring-token-12345
-export SLACK_WEBHOOK_URL=https://hooks.slack.com/your-webhook
-export TEAMS_WEBHOOK_URL=https://your-teams-webhook
+# Configurar tokens y credenciales mediante un gestor de secretos o variables locales
+export INFLUXDB_TOKEN='<local-token>'
+export SLACK_WEBHOOK_URL='<local-webhook>'
+export TEAMS_WEBHOOK_URL='<local-webhook>'
 ```
 
 ### 4. Compilar y Ejecutar
@@ -160,7 +160,7 @@ java -jar target/bot-monitoreo-alerta-sistemas-1.0.0.jar --spring.profiles.activ
 - **API REST**: http://localhost:8080
 - **Health Check**: http://localhost:8080/actuator/health
 - **Métricas**: http://localhost:8080/actuator/metrics
-- **Grafana**: http://localhost:3000 (admin/monitoring123)
+- **Grafana**: http://localhost:3000 (credencial definida localmente)
 - **InfluxDB**: http://localhost:8086
 - **Prometheus**: http://localhost:9090
 
