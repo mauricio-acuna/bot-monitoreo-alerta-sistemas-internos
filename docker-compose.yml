@@ -24,7 +24,7 @@ services:
     environment:
       DOCKER_INFLUXDB_INIT_MODE: setup
       DOCKER_INFLUXDB_INIT_USERNAME: admin
-      DOCKER_INFLUXDB_INIT_PASSWORD: monitoring123
+      DOCKER_INFLUXDB_INIT_PASSWORD: <local-secret>
       DOCKER_INFLUXDB_INIT_ORG: monitoring-org
       DOCKER_INFLUXDB_INIT_BUCKET: system_metrics
       DOCKER_INFLUXDB_INIT_RETENTION: 90d
@@ -92,7 +92,7 @@ services:
     image: grafana/grafana:10.1.0
     container_name: monitoring-grafana
     environment:
-      GF_SECURITY_ADMIN_PASSWORD: monitoring123
+      GF_SECURITY_ADMIN_PASSWORD: <local-secret>
       GF_USERS_ALLOW_SIGN_UP: false
       GF_INSTALL_PLUGINS: grafana-clock-panel,grafana-simple-json-datasource
     ports:

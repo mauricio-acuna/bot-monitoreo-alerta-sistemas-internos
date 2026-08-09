@@ -17,7 +17,7 @@ Content-Type: application/json
 
 {
   "username": "admin",
-  "password": "monitoring123"
+  "password": "<local-secret>"
 }
 ```
 
